@@ -148,7 +148,10 @@ export function Player({ channel }: { channel: Channel }) {
   }
 
   return (
-    <div ref={boxRef} className="overflow-hidden rounded-card border border-line bg-bg">
+    <div
+      ref={boxRef}
+      className="overflow-hidden rounded-card border border-line bg-bg shadow-2xl shadow-black/40"
+    >
       {youtube ? (
         <div className="aspect-video bg-bg">
           <iframe
@@ -170,7 +173,7 @@ export function Player({ channel }: { channel: Channel }) {
           ) : null}
         </div>
       )}
-      <div className="flex flex-wrap items-center gap-2 border-t border-line bg-surface px-3 py-2">
+      <div className="flex flex-wrap items-center gap-2 border-t border-line bg-surface/90 px-3 py-2.5">
         {youtube ? (
           <p className="text-sm text-muted">Volume and quality are inside the YouTube player.</p>
         ) : (
@@ -179,7 +182,7 @@ export function Player({ channel }: { channel: Channel }) {
               type="button"
               onClick={togglePlay}
               aria-label={playing ? "Pause" : "Play"}
-              className="grid h-11 w-11 place-items-center rounded-full bg-surface-2 text-fg"
+              className="grid h-11 w-11 place-items-center rounded-full bg-surface-2 text-fg transition-colors hover:bg-brass hover:text-brass-fg"
             >
               {playing ? <Pause className="size-4" /> : <Play className="size-4" />}
             </button>
@@ -225,7 +228,7 @@ export function Player({ channel }: { channel: Channel }) {
             type="button"
             onClick={() => void toggleFs()}
             aria-label={fs ? "Exit fullscreen" : "Fullscreen"}
-            className="grid h-11 min-w-11 place-items-center rounded-full bg-surface-2 px-3 text-sm text-fg"
+            className="grid h-11 min-w-11 place-items-center rounded-full bg-surface-2 px-3 text-sm text-fg transition-colors hover:bg-brass hover:text-brass-fg"
           >
             {fs ? <Minimize className="size-4" /> : <Maximize className="size-4" />}
           </button>
