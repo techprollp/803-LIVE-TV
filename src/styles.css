@@ -1,19 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #07090d;
-  --color-surface: #12151c;
-  --color-surface-2: #1c212c;
-  --color-fg: #f4f1ea;
-  --color-muted: #9a958c;
-  --color-line: #2a2e38;
-  --color-signal: #e23d2b;
-  --color-signal-fg: #fff7f5;
-  --color-brass: #e0b15a;
-  --color-brass-fg: #1a1408;
-  --font-sans: "Outfit", system-ui, sans-serif;
-  --font-display: "Fraunces", Georgia, serif;
-  --radius-card: 1rem;
+  --color-bg: #05080f;
+  --color-surface: #0c1322;
+  --color-surface-2: #151f35;
+  --color-fg: #eef3fb;
+  --color-muted: #8a97af;
+  --color-line: #1d2942;
+  --color-signal: #f0435a;
+  --color-signal-fg: #fff5f6;
+  --color-brass: #5eead4;
+  --color-brass-fg: #032019;
+  --font-sans: "Manrope", system-ui, sans-serif;
+  --font-display: "Sora", "Manrope", system-ui, sans-serif;
+  --radius-card: 1.25rem;
 }
 
 @layer base {
@@ -29,7 +29,11 @@
   body {
     margin: 0;
     min-height: 100vh;
-    background: var(--color-bg);
+    background-color: var(--color-bg);
+    background-image:
+      radial-gradient(60rem 32rem at 85% -10%, color-mix(in srgb, var(--color-brass) 9%, transparent), transparent 70%),
+      radial-gradient(48rem 28rem at -10% 10%, rgb(99 102 241 / 0.1), transparent 70%);
+    background-repeat: no-repeat;
     color: var(--color-fg);
     font-family: var(--font-sans);
     line-height: 1.5;
@@ -40,9 +44,14 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 560;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-brass) 35%, transparent);
+    color: var(--color-fg);
   }
 
   input[type="range"] {
@@ -53,10 +62,11 @@
 @layer components {
   .row-scroll {
     display: flex;
-    gap: 0.75rem;
+    gap: 0.875rem;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
-    padding-bottom: 0.25rem;
+    padding-bottom: 0.5rem;
+    scrollbar-width: none;
   }
 
   .row-scroll::-webkit-scrollbar {
@@ -68,6 +78,49 @@
       linear-gradient(to right, color-mix(in srgb, var(--color-line) 80%, transparent) 1px, transparent 1px),
       linear-gradient(to bottom, color-mix(in srgb, var(--color-line) 80%, transparent) 1px, transparent 1px);
     background-size: 28px 28px;
+  }
+
+  .hero-mesh {
+    background-image:
+      radial-gradient(42rem 24rem at 12% 0%, color-mix(in srgb, var(--color-brass) 16%, transparent), transparent 65%),
+      radial-gradient(34rem 22rem at 95% 100%, rgb(99 102 241 / 0.22), transparent 68%),
+      linear-gradient(to right, color-mix(in srgb, var(--color-line) 55%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--color-line) 55%, transparent) 1px, transparent 1px);
+    background-size:
+      auto,
+      auto,
+      44px 44px,
+      44px 44px;
+  }
+
+  .text-gradient {
+    background-image: linear-gradient(100deg, var(--color-brass), #7dd3fc 55%, #a5b4fc);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .field {
+    height: 2.75rem;
+    width: 100%;
+    border-radius: 0.875rem;
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    padding-inline: 0.875rem;
+    color: var(--color-fg);
+    outline: none;
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .field::placeholder {
+    color: var(--color-muted);
+  }
+
+  .field:focus {
+    border-color: color-mix(in srgb, var(--color-brass) 60%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brass) 18%, transparent);
   }
 }
 
