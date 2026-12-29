@@ -1,7 +1,7 @@
 import { pendingMigrations } from "../../scripts/migration-plan.mjs";
 
 /** Which database backend is active. */
-export type DbSource = "neon" | "pglite";
+export type DbSource = "neon" | "pglite" | "d1";
 
 // An empty/whitespace DATABASE_URL (an easy misconfig in deploy UIs) must mean
 // "unset" — otherwise production would silently run on the PGLite fallback.
@@ -48,7 +48,47 @@ const globalRef = globalThis as typeof globalThis & {
   __pgSqlPromise__?: Promise<Sql>;
   __pgliteInstance__?: Promise<import("@electric-sql/pglite").PGlite>;
   __pgliteMigrateChain__?: Promise<void>;
+  __d1SchemaPromise__?: Promise<void>;
 };
+
+/** Minimal Cloudflare D1 binding surface (Workers deploy). */
+type D1Stmt = {
+  bind(...values: unknown[]): D1Stmt;
+  all<T = Record<string, unknown>>(): Promise<{ results?: T[] }>;
+};
+type D1Binding = {
+  prepare(sql: string): D1Stmt;
+  exec(sql: string): Promise<unknown>;
+};
+
+function getD1Binding(): D1Binding | undefined {
+  const env = (globalThis as { __env__?: { DB?: D1Binding } }).__env__;
+  return env?.DB;
+}
+
+/** SQLite (D1) has no Postgres `::type` cast — drop it so the shared queries run. */
+function rewriteForSqlite(text: string): string {
+  return text.replace(/::(?:text|int|integer|bigint)\b/gi, "");
+}
+
+async function createD1Sql(d1: D1Binding): Promise<Sql> {
+  globalRef.__d1SchemaPromise__ ??= d1
+    .exec(
+      "create table if not exists listings (id integer primary key autoincrement, kind text not null check (kind in ('movie', 'youtube')), name text not null, url text not null, poster text not null default '', created_at text not null default (datetime('now')))",
+    )
+    .then(() => undefined)
+    .catch((err) => {
+      globalRef.__d1SchemaPromise__ = undefined;
+      throw err;
+    });
+  await globalRef.__d1SchemaPromise__;
+  return toSql(async <T>(text: string, params: unknown[]) => {
+    const stmt = d1.prepare(rewriteForSqlite(text));
+    const bound = params.length ? stmt.bind(...params) : stmt;
+    const result = await bound.all<T>();
+    return (result?.results ?? []) as T[];
+  });
+}
 
 /**
  * Result-type parity: Postgres sends every value as text plus a type OID — the
@@ -176,6 +216,8 @@ async function createSql(): Promise<Sql> {
         "or a server route loader, never from client code.",
     );
   }
+  const d1 = getD1Binding();
+  if (d1) return createD1Sql(d1);
   return dbSource === "neon" ? createNeonSql() : createPgliteSql();
 }
 
@@ -224,12 +266,17 @@ export function ensureDbReady(): Promise<void> {
   return getSql().then(() => undefined);
 }
 
+// Cloudflare Workers use the D1 binding (no filesystem for PGLite's data file).
+const isCloudflareWorker =
+  typeof navigator !== "undefined" &&
+  /Cloudflare-Workers/i.test(navigator.userAgent ?? "");
+
 // Server-only eager start: kick PGLite bootstrap as soon as this module loads in
 // Node. Client bundles never hit this path (`getSql` throws in the browser).
 const globalBoot = globalThis as typeof globalThis & {
   __pgBootstrapPromise__?: Promise<void>;
 };
-if (typeof window === "undefined" && dbSource === "pglite") {
+if (typeof window === "undefined" && dbSource === "pglite" && !isCloudflareWorker) {
   globalBoot.__pgBootstrapPromise__ ??= ensureDbReady().catch((err) => {
     globalBoot.__pgBootstrapPromise__ = undefined;
     console.error("[db] PGLite bootstrap failed:", err);
