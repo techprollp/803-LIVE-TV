@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { Heart } from "lucide-react";
+import { ArrowLeft, Heart } from "lucide-react";
 import { ChannelCard } from "@/components/channel-card";
+import { SectionHeading } from "@/components/page-header";
 import { Player } from "@/components/player";
 import { FEATURED } from "@/data/featured";
 import {
@@ -106,7 +107,7 @@ function ChannelPage() {
 
   if (!channel && !checked) {
     return (
-      <div className="mx-auto max-w-6xl px-4 py-10">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
         <p className="text-muted">Opening channel…</p>
       </div>
     );
@@ -114,10 +115,13 @@ function ChannelPage() {
 
   if (!channel) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-16 text-center">
+      <div className="mx-auto max-w-xl px-4 py-16 text-center sm:px-6">
         <h1 className="text-3xl text-fg">Channel not found</h1>
         <p className="mt-2 text-muted">It may have left the guide.</p>
-        <Link to="/" className="mt-6 inline-flex h-11 items-center rounded-full bg-brass px-4 text-sm font-semibold text-brass-fg">
+        <Link
+          to="/"
+          className="mt-6 inline-flex h-11 items-center rounded-full bg-brass px-5 text-sm font-semibold text-brass-fg transition hover:brightness-110"
+        >
           Go home
         </Link>
       </div>
@@ -125,26 +129,43 @@ function ChannelPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+      <Link
+        to="/explore"
+        search={emptySearch}
+        className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-brass"
+      >
+        <ArrowLeft className="size-4" />
+        Back to guide
+      </Link>
+
       <Player channel={channel} />
-      <div className="mt-5 flex flex-wrap items-start justify-between gap-4">
-        <div>
+
+      <div className="mt-5 flex flex-wrap items-start justify-between gap-4 rounded-card border border-line/80 bg-surface/70 p-5 sm:p-6">
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-signal px-2.5 py-1 text-xs font-semibold text-signal-fg">Live</span>
-            {channel.quality ? <span className="text-sm text-muted">{channel.quality}</span> : null}
-            {channel.youtube ? <span className="text-sm text-muted">YouTube</span> : null}
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-signal px-2.5 py-1 text-xs font-semibold text-signal-fg">
+              <span className="size-1.5 rounded-full bg-signal-fg" />
+              Live
+            </span>
+            {channel.quality ? (
+              <span className="rounded-full bg-surface-2 px-2.5 py-1 text-xs text-muted">{channel.quality}</span>
+            ) : null}
+            {channel.youtube ? (
+              <span className="rounded-full bg-surface-2 px-2.5 py-1 text-xs text-muted">YouTube</span>
+            ) : null}
           </div>
-          <h1 className="mt-2 text-3xl text-fg">{channel.name}</h1>
-          <p className="mt-1 text-muted">
+          <h1 className="mt-3 text-2xl text-fg sm:text-3xl">{channel.name}</h1>
+          <p className="mt-1.5 text-sm text-muted">
             {countryFlag(channel.country)} {countryName(channel.country) || "Unknown country"}
           </p>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap gap-2">
             {channel.categories.map((cat) => (
               <Link
                 key={cat}
                 to="/explore"
                 search={{ ...emptySearch, category: cat }}
-                className="rounded-full border border-line px-3 py-1 text-sm text-fg"
+                className="rounded-full border border-line bg-bg/40 px-3 py-1 text-sm text-fg transition-colors hover:border-brass/50 hover:text-brass"
               >
                 {categoryName(cat)}
               </Link>
@@ -153,7 +174,7 @@ function ChannelPage() {
               <Link
                 to="/explore"
                 search={{ ...emptySearch, country: channel.country }}
-                className="rounded-full border border-line px-3 py-1 text-sm text-fg"
+                className="rounded-full border border-line bg-bg/40 px-3 py-1 text-sm text-fg transition-colors hover:border-brass/50 hover:text-brass"
               >
                 More from {countryName(channel.country)}
               </Link>
@@ -164,8 +185,10 @@ function ChannelPage() {
           type="button"
           onClick={() => toggleFavorite(channel.id)}
           className={cn(
-            "inline-flex h-11 items-center gap-2 rounded-full border px-4 text-sm",
-            saved ? "border-signal bg-signal text-signal-fg" : "border-line text-fg",
+            "inline-flex h-11 shrink-0 items-center gap-2 rounded-full border px-5 text-sm font-semibold transition",
+            saved
+              ? "border-signal bg-signal text-signal-fg"
+              : "border-line bg-surface text-fg hover:border-signal/60 hover:text-signal",
           )}
         >
           <Heart className={cn("size-4", saved && "fill-current")} />
@@ -175,7 +198,7 @@ function ChannelPage() {
 
       {related.length > 0 ? (
         <section className="mt-8">
-          <h2 className="mb-3 text-2xl text-fg">More like this</h2>
+          <SectionHeading eyebrow="Keep watching" title="More like this" />
           <div className="row-scroll">
             {related.map((item) => (
               <ChannelCard key={item.id} channel={item} />

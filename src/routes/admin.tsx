@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { Trash2 } from "lucide-react";
+import { ArrowLeft, Clapperboard, Plus, Trash2, Youtube } from "lucide-react";
+import { PageHeader } from "@/components/page-header";
 import { addMovieListing, addYoutubeListing, removeListing, useListings } from "@/lib/listings";
 
 export const Route = createFileRoute("/admin")({
@@ -16,17 +17,20 @@ function AdminPage() {
   const videos = (rows ?? []).filter((row) => row.kind === "youtube");
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6">
-      <p className="text-sm tracking-wide text-brass uppercase">Dashboard</p>
-      <h1 className="mt-1 text-4xl text-fg">Admin</h1>
-      <p className="mt-2 max-w-2xl text-muted">
-        Add a movie page or a YouTube link. Both show on the home page for everyone, including after this site is published. A movie title opens that site in the browser. A YouTube link plays here.
-      </p>
-      {error ? <p className="mt-3 text-sm text-signal">{error}</p> : null}
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+      <PageHeader
+        eyebrow="Dashboard"
+        title="Admin"
+        subtitle="Add a movie page or a YouTube link. Both show on the home page for everyone, including after this site is published. A movie title opens that site in the browser. A YouTube link plays here."
+      />
+      {error ? (
+        <p className="mt-3 rounded-xl border border-signal/30 bg-signal/10 px-3 py-2 text-sm text-signal">{error}</p>
+      ) : null}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <ListingForm
           title="Movie link"
+          icon={<Clapperboard className="size-5 text-brass" />}
           namePlaceholder="Movie name"
           urlPlaceholder="https://… movie page"
           urlLabel="Movie page link"
@@ -39,6 +43,7 @@ function AdminPage() {
         />
         <ListingForm
           title="YouTube link"
+          icon={<Youtube className="size-5 text-brass" />}
           namePlaceholder="Channel or video name"
           urlPlaceholder="https://www.youtube.com/watch?v=…"
           urlLabel="YouTube URL or ID"
@@ -72,15 +77,20 @@ function AdminPage() {
         />
       </div>
 
-      <p className="mt-8 text-sm text-muted">
-        Preview the public page on <Link to="/" className="text-brass">Home</Link>.
-      </p>
+      <Link
+        to="/"
+        className="mt-8 inline-flex items-center gap-1.5 text-sm font-medium text-brass transition-colors hover:text-fg"
+      >
+        <ArrowLeft className="size-4" />
+        Preview the public home page
+      </Link>
     </div>
   );
 }
 
 function ListingForm({
   title,
+  icon,
   namePlaceholder,
   urlPlaceholder,
   urlLabel,
@@ -89,6 +99,7 @@ function ListingForm({
   onError,
 }: {
   title: string;
+  icon: ReactNode;
   namePlaceholder: string;
   urlPlaceholder: string;
   urlLabel: string;
@@ -121,43 +132,54 @@ function ListingForm({
   }
 
   return (
-    <form onSubmit={(event) => void submit(event)} className="rounded-card border border-line bg-surface p-4">
-      <h2 className="text-2xl text-fg">{title}</h2>
-      <label className="mt-3 block text-sm text-muted">
-        Name
-        <input
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          placeholder={namePlaceholder}
-          className="mt-1 h-11 w-full rounded-xl border border-line bg-bg px-3 text-fg"
-        />
-      </label>
-      <label className="mt-3 block text-sm text-muted">
-        {urlLabel}
-        <input
-          value={url}
-          onChange={(event) => setUrl(event.target.value)}
-          placeholder={urlPlaceholder}
-          className="mt-1 h-11 w-full rounded-xl border border-line bg-bg px-3 text-fg"
-        />
-      </label>
-      <label className="mt-3 block text-sm text-muted">
-        Poster URL (optional)
-        <input
-          value={poster}
-          onChange={(event) => setPoster(event.target.value)}
-          placeholder="https://"
-          className="mt-1 h-11 w-full rounded-xl border border-line bg-bg px-3 text-fg"
-        />
-      </label>
-      {note ? <p className="mt-3 text-sm text-brass">{note}</p> : null}
-      <button
-        type="submit"
-        disabled={busy}
-        className="mt-4 h-11 rounded-full bg-brass px-5 text-sm font-semibold text-brass-fg disabled:opacity-50"
-      >
-        {busy ? "Saving…" : submitLabel}
-      </button>
+    <form
+      onSubmit={(event) => void submit(event)}
+      className="rounded-card border border-line/80 bg-surface p-5 sm:p-6"
+    >
+      <h2 className="flex items-center gap-2 text-xl text-fg">
+        {icon}
+        {title}
+      </h2>
+      <div className="mt-5 space-y-4">
+        <label className="block text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+          Name
+          <input
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder={namePlaceholder}
+            className="field mt-1.5 font-normal normal-case tracking-normal"
+          />
+        </label>
+        <label className="block text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+          {urlLabel}
+          <input
+            value={url}
+            onChange={(event) => setUrl(event.target.value)}
+            placeholder={urlPlaceholder}
+            className="field mt-1.5 font-normal normal-case tracking-normal"
+          />
+        </label>
+        <label className="block text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+          Poster URL (optional)
+          <input
+            value={poster}
+            onChange={(event) => setPoster(event.target.value)}
+            placeholder="https://"
+            className="field mt-1.5 font-normal normal-case tracking-normal"
+          />
+        </label>
+        {note ? (
+          <p className="rounded-xl border border-brass/30 bg-brass/10 px-3 py-2 text-sm text-brass">{note}</p>
+        ) : null}
+        <button
+          type="submit"
+          disabled={busy}
+          className="inline-flex h-11 items-center gap-2 rounded-full bg-brass px-5 text-sm font-semibold text-brass-fg transition hover:brightness-110 disabled:opacity-50"
+        >
+          <Plus className="size-4" />
+          {busy ? "Saving…" : submitLabel}
+        </button>
+      </div>
     </form>
   );
 }
@@ -175,22 +197,27 @@ function ListingList({
 }) {
   return (
     <section>
-      <h2 className="text-2xl text-fg">{title}</h2>
+      <h2 className="text-xl text-fg">{title}</h2>
       {rows.length === 0 ? (
-        <p className="mt-3 text-muted">{empty}</p>
+        <div className="mt-3 rounded-card border border-dashed border-line bg-surface/50 px-4 py-8 text-center text-sm text-muted">
+          {empty}
+        </div>
       ) : (
-        <ul className="mt-3 space-y-2">
+        <ul className="mt-3 space-y-2.5">
           {rows.map((row) => (
-            <li key={row.id} className="flex items-center justify-between gap-3 rounded-card border border-line bg-surface px-4 py-3">
+            <li
+              key={row.id}
+              className="flex items-center justify-between gap-3 rounded-card border border-line/80 bg-surface px-4 py-3 transition-colors hover:border-brass/40"
+            >
               <div className="min-w-0">
-                <p className="truncate text-fg">{row.name}</p>
-                <p className="truncate text-sm text-muted">{row.url}</p>
+                <p className="truncate font-semibold text-fg">{row.name}</p>
+                <p className="truncate text-xs text-muted">{row.url}</p>
               </div>
               <button
                 type="button"
                 aria-label={`Remove ${row.name}`}
                 onClick={() => void onRemove(row.id)}
-                className="grid size-11 shrink-0 place-items-center text-muted"
+                className="grid size-10 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-signal/15 hover:text-signal"
               >
                 <Trash2 className="size-4" />
               </button>
