@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { Heart } from "lucide-react";
 import { ChannelCard } from "@/components/channel-card";
+import { PageHeader } from "@/components/page-header";
 import { FEATURED } from "@/data/featured";
 import { findCatalogChannel, seed, type Channel } from "@/lib/catalog";
 import { usePrefs } from "@/lib/prefs";
@@ -44,22 +46,32 @@ function FavoritesPage() {
     .filter((channel): channel is Channel => Boolean(channel));
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6">
-      <p className="text-sm tracking-wide text-brass uppercase">Saved on this device</p>
-      <h1 className="mt-1 text-4xl text-fg">Favorites</h1>
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+      <PageHeader
+        eyebrow="Saved on this device"
+        title="Favorites"
+        subtitle={
+          channels.length > 0
+            ? `${channels.length} saved ${channels.length === 1 ? "channel" : "channels"} on this browser.`
+            : "Your saved channels appear here. They stay in this browser."
+        }
+      />
       {channels.length === 0 ? (
-        <div className="mt-8 rounded-card border border-line bg-surface px-6 py-12 text-center">
-          <h2 className="text-2xl text-fg">No favorites yet</h2>
-          <p className="mt-2 text-muted">Open a channel and tap Save. The list stays in this browser.</p>
+        <div className="mt-8 flex flex-col items-center rounded-card border border-dashed border-line bg-surface/50 px-6 py-14 text-center">
+          <span className="grid size-14 place-items-center rounded-2xl bg-signal/15 text-signal">
+            <Heart className="size-6" />
+          </span>
+          <h2 className="mt-4 text-2xl text-fg">No favorites yet</h2>
+          <p className="mt-2 max-w-sm text-muted">Open a channel and tap Save. The list stays in this browser.</p>
           <Link
             to="/"
-            className="mt-6 inline-flex h-11 items-center rounded-full bg-brass px-4 text-sm font-semibold text-brass-fg"
+            className="mt-6 inline-flex h-11 items-center rounded-full bg-brass px-5 text-sm font-semibold text-brass-fg transition hover:brightness-110"
           >
             Browse channels
           </Link>
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
           {channels.map((channel) => (
             <ChannelCard key={channel.id} channel={channel} className="w-auto" />
           ))}

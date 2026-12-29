@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { Compass, RotateCcw } from "lucide-react";
 import { ChannelCard } from "@/components/channel-card";
+import { PageHeader } from "@/components/page-header";
 import { FEATURED } from "@/data/featured";
 import {
   categoryName,
@@ -101,36 +103,52 @@ function ExplorePage() {
       : search.q
         ? `Results for “${search.q}”`
         : "Explore channels";
+  const hasFilters = Boolean(search.q || search.country || search.category);
 
   function patch(partial: Partial<ExploreSearch>) {
     void navigate({ search: { ...search, ...partial, page: partial.page ?? 1 } });
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6">
-      <p className="text-sm tracking-wide text-brass uppercase">Guide</p>
-      <h1 className="mt-1 text-4xl text-fg">{title}</h1>
-      <p className="mt-2 text-muted">
-        {catalog ? `${formatCount(filtered.length)} channels` : "Loading the full guide…"}
-        {mode === "india" && !search.country ? " · India listed first" : ""}
-      </p>
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+      <PageHeader
+        eyebrow="Guide"
+        title={title}
+        subtitle={
+          catalog
+            ? `${formatCount(filtered.length)} channels${mode === "india" && !search.country ? " · India first" : ""}`
+            : "Loading the full guide…"
+        }
+        actions={
+          hasFilters ? (
+            <button
+              type="button"
+              onClick={() => patch(emptySearch)}
+              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-line bg-surface px-4 text-sm text-fg transition-colors hover:border-brass/50"
+            >
+              <RotateCcw className="size-3.5" />
+              Clear filters
+            </button>
+          ) : undefined
+        }
+      />
 
-      <div className="mt-5 grid gap-3 md:grid-cols-3">
-        <label className="block text-sm text-muted">
+      <div className="mt-5 grid gap-3 rounded-card border border-line/80 bg-surface/70 p-4 md:grid-cols-3">
+        <label className="block text-xs font-semibold uppercase tracking-[0.14em] text-muted">
           Search
           <input
             value={q}
             onChange={(event) => setQ(event.target.value)}
             placeholder="Channel name"
-            className="mt-1 h-11 w-full rounded-xl border border-line bg-surface px-3 text-fg"
+            className="field mt-1.5 font-normal normal-case tracking-normal"
           />
         </label>
-        <label className="block text-sm text-muted">
+        <label className="block text-xs font-semibold uppercase tracking-[0.14em] text-muted">
           Country
           <select
             value={search.country}
             onChange={(event) => patch({ country: event.target.value })}
-            className="mt-1 h-11 w-full rounded-xl border border-line bg-surface px-3 text-fg"
+            className="field mt-1.5 font-normal normal-case tracking-normal"
           >
             <option value="">All countries</option>
             {seed.countries.map((country) => (
@@ -140,12 +158,12 @@ function ExplorePage() {
             ))}
           </select>
         </label>
-        <label className="block text-sm text-muted">
+        <label className="block text-xs font-semibold uppercase tracking-[0.14em] text-muted">
           Category
           <select
             value={search.category}
             onChange={(event) => patch({ category: event.target.value })}
-            className="mt-1 h-11 w-full rounded-xl border border-line bg-surface px-3 text-fg"
+            className="field mt-1.5 font-normal normal-case tracking-normal"
           >
             <option value="">All categories</option>
             <option value="youtube">YouTube</option>
@@ -158,21 +176,27 @@ function ExplorePage() {
         </label>
       </div>
 
-      {(search.q || search.country || search.category) && (
-        <button type="button" onClick={() => patch(emptySearch)} className="mt-3 text-sm text-brass">
-          Clear filters
-        </button>
-      )}
-
       {catalog === null ? (
-        <p className="mt-8 text-muted">Loading the full guide…</p>
+        <div className="mt-8 flex items-center gap-3 text-muted">
+          <Compass className="size-5 animate-pulse text-brass" />
+          Loading the full guide…
+        </div>
       ) : slice.length === 0 ? (
-        <div className="mt-10 rounded-card border border-line bg-surface px-6 py-12 text-center">
+        <div className="mt-8 rounded-card border border-dashed border-line bg-surface/50 px-6 py-14 text-center">
           <h2 className="text-2xl text-fg">No channels match</h2>
           <p className="mt-2 text-muted">Try another name, country, or category.</p>
+          {hasFilters ? (
+            <button
+              type="button"
+              onClick={() => patch(emptySearch)}
+              className="mt-6 inline-flex h-11 items-center rounded-full bg-brass px-5 text-sm font-semibold text-brass-fg"
+            >
+              Reset all filters
+            </button>
+          ) : null}
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
           {slice.map((channel) => (
             <ChannelCard key={channel.id} channel={channel} className="w-auto" />
           ))}
@@ -180,31 +204,34 @@ function ExplorePage() {
       )}
 
       {pages > 1 ? (
-        <div className="mt-6 flex flex-wrap items-center gap-2">
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
             disabled={page <= 1}
             onClick={() => patch({ ...search, page: page - 1 })}
-            className="h-11 rounded-full border border-line px-4 text-sm text-fg disabled:opacity-40"
+            className="h-11 rounded-full border border-line bg-surface px-5 text-sm font-medium text-fg transition-colors hover:border-brass/50 disabled:opacity-40"
           >
             Previous
           </button>
-          <span className="text-sm text-muted">
+          <span className="rounded-full bg-surface-2 px-4 py-2 text-sm text-muted">
             Page {page} of {pages}
           </span>
           <button
             type="button"
             disabled={page >= pages}
             onClick={() => patch({ ...search, page: page + 1 })}
-            className="h-11 rounded-full border border-line px-4 text-sm text-fg disabled:opacity-40"
+            className="h-11 rounded-full border border-line bg-surface px-5 text-sm font-medium text-fg transition-colors hover:border-brass/50 disabled:opacity-40"
           >
             Next
           </button>
         </div>
       ) : null}
 
-      <p className="mt-8 text-sm text-muted">
-        Looking for a film channel? <Link to="/movies" className="text-brass">Open movie channels</Link>
+      <p className="mt-8 text-center text-sm text-muted">
+        Looking for a film channel?{" "}
+        <Link to="/movies" className="font-medium text-brass hover:underline">
+          Open movie channels
+        </Link>
       </p>
     </div>
   );

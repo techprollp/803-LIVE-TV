@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { Film, Search } from "lucide-react";
 import { ChannelCard } from "@/components/channel-card";
 import { MovieLinkCard } from "@/components/listing-card";
+import { PageHeader, SectionHeading } from "@/components/page-header";
 import { formatCount, loadCatalog, rowToChannel, seed, type Channel } from "@/lib/catalog";
 import { listListings } from "@/lib/listings";
 import { usePrefs } from "@/lib/prefs";
@@ -56,52 +58,66 @@ function MoviesPage() {
   const visible = list.slice(0, shown);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6">
-      <p className="text-sm tracking-wide text-brass uppercase">Movies</p>
-      <h1 className="mt-1 text-4xl text-fg">Movie channels</h1>
-      <p className="mt-2 max-w-2xl text-muted">
-        Titles added in Admin open the original movie site in Chrome. Below that are live movie channels from the guide.
-      </p>
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+      <PageHeader
+        eyebrow="Movies"
+        title="Movie channels"
+        subtitle="Titles added in Admin open the original movie site in Chrome. Below that are live movie channels from the guide."
+      />
+
       {added.length > 0 ? (
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {added.map((item) => (
-            <MovieLinkCard key={item.id} item={item} className="w-auto" />
-          ))}
-        </div>
+        <section className="mt-6">
+          <SectionHeading eyebrow="Added by you" title="Movie sites" />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+            {added.map((item) => (
+              <MovieLinkCard key={item.id} item={item} className="w-auto" />
+            ))}
+          </div>
+        </section>
       ) : null}
-      <label className="mt-5 block max-w-md text-sm text-muted">
-        Search titles
-        <input
-          value={q}
-          onChange={(event) => setQ(event.target.value)}
-          placeholder="Channel name"
-          className="mt-1 h-11 w-full rounded-xl border border-line bg-surface px-3 text-fg"
-        />
-      </label>
-      <p className="mt-4 text-sm text-muted">
-        {catalog ? `${formatCount(list.length)} channels` : "Loading the full movie list…"}
-        {mode === "india" ? " in India" : ""}
-      </p>
+
+      <div className="mt-6 rounded-card border border-line/80 bg-surface/70 p-4">
+        <label className="block max-w-md text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+          Search titles
+          <span className="relative mt-1.5 block">
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted" />
+            <input
+              value={q}
+              onChange={(event) => setQ(event.target.value)}
+              placeholder="Channel name"
+              className="field pl-10 font-normal normal-case tracking-normal"
+            />
+          </span>
+        </label>
+        <p className="mt-3 flex items-center gap-2 text-sm text-muted">
+          <Film className="size-4 text-brass" />
+          {catalog ? `${formatCount(list.length)} channels` : "Loading the full movie list…"}
+          {mode === "india" ? " in India" : ""}
+        </p>
+      </div>
+
       {list.length === 0 ? (
-        <div className="mt-8 rounded-card border border-line bg-surface px-6 py-12 text-center">
+        <div className="mt-8 rounded-card border border-dashed border-line bg-surface/50 px-6 py-14 text-center">
           <h2 className="text-2xl text-fg">Nothing in this shelf</h2>
           <p className="mt-2 text-muted">Try World mode or a shorter search.</p>
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
           {visible.map((channel) => (
             <ChannelCard key={channel.id} channel={channel} className="w-auto" />
           ))}
         </div>
       )}
       {shown < list.length ? (
-        <button
-          type="button"
-          onClick={() => setShown((count) => count + 48)}
-          className="mt-6 h-11 rounded-full border border-line px-4 text-sm text-fg"
-        >
-          Show more
-        </button>
+        <div className="mt-8 text-center">
+          <button
+            type="button"
+            onClick={() => setShown((count) => count + 48)}
+            className="h-11 rounded-full border border-line bg-surface px-6 text-sm font-medium text-fg transition-colors hover:border-brass/50"
+          >
+            Show more
+          </button>
+        </div>
       ) : null}
     </div>
   );
