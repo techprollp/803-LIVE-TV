@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "803 Live Streem — Free Live TV",
+      "hasCanvas": false,
+      "bodyTextLen": 5080,
+      "bodyTextHash": "5cd44eb79844baac667d395bc7ec4faa3bb1788567dc42fafdd28dfdc59ee241",
+      "bodyTextPrefix": "803 Live Search channels India World Explore Movies Admin INDIA ",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "803 Live Streem — Free Live TV",
+      "hasCanvas": false,
+      "bodyTextLen": 5047,
+      "bodyTextHash": "5667fa94863e103f249e5c290ed064f317286fd6d7eefc76af64eeea650ceb81",
+      "bodyTextPrefix": "803 Live Search channels INDIA · MALAYALAM Free Live TV News, sp",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #07090d; }
+  body {
+    background-image: url("file:///workspace/.grok/og-bg.jpg");
+    background-size: cover;
+    background-position: center;
+    font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
+  }
+  .scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(7,9,13,0.18) 0%, rgba(7,9,13,0.05) 22%, rgba(7,9,13,0.55) 48%, rgba(7,9,13,0.78) 100%),
+      radial-gradient(ellipse 80% 70% at 50% 58%, rgba(7,9,13,0.35), rgba(7,9,13,0) 70%);
+  }
+  .lockup {
+    position: absolute;
+    left: 0; right: 0;
+    top: 50%;
+    transform: translateY(-46%);
+    text-align: center;
+    color: #f4f1ea;
+  }
+  .kicker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 0 0 18px;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.46em;
+    text-indent: 0.46em;
+    color: #e23d2b;
+  }
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #e23d2b;
+    box-shadow: 0 0 0 6px rgba(226,61,43,0.22), 0 0 18px #e23d2b;
+  }
+  .num {
+    margin: 0;
+    font-family: "Liberation Serif", "DejaVu Serif", serif;
+    font-weight: 700;
+    font-size: 168px;
+    line-height: 0.82;
+    letter-spacing: -0.03em;
+    color: #e0b15a;
+    text-shadow: 0 8px 28px rgba(7,9,13,0.55);
+  }
+  .rule {
+    width: 148px;
+    height: 3px;
+    margin: 22px auto 18px;
+    background: linear-gradient(90deg, transparent, #e0b15a, transparent);
+  }
+  .name {
+    margin: 0;
+    font-family: "Liberation Sans Narrow", "Liberation Sans", sans-serif;
+    font-weight: 700;
+    font-size: 46px;
+    letter-spacing: 0.34em;
+    text-indent: 0.34em;
+    color: #f4f1ea;
+    text-shadow: 0 4px 18px rgba(7,9,13,0.7);
+  }
+</style>
+</head>
+<body>
+  <div class="scrim"></div>
+  <div class="lockup">
+    <div class="kicker"><span class="dot"></span>ON AIR</div>
+    <div class="num">803</div>
+    <div class="rule"></div>
+    <div class="name">LIVE STREEM</div>
+  </div>
+</body>
+</html>
